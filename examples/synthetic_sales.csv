@@ -1,0 +1,7 @@
+sale_id,region,product,sale_date,amount,postal_code
+1001,North,Widget,2025-01-10,120.50,00123
+1002,South,Gadget,2025-01-11,84.00,00456
+1003,North,Gadget,2025-01-12,42.75,00123
+1004,West,Widget,2025-01-13,310.00,07890
+1005,South,Widget,2025-01-14,59.25,00456
+1006,East,Doohickey,2025-01-15,18.00,01234

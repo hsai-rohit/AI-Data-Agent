@@ -1,0 +1,47 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: final
+    environment:
+      AI_MODE: ${AI_MODE:-mock}
+      DATA_DIR: /data
+      MODEL_PATH: ${MODEL_PATH:-}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-26214400}
+      MAX_ROWS: ${MAX_ROWS:-100000}
+      MAX_COLUMNS: ${MAX_COLUMNS:-200}
+      MAX_CELLS: ${MAX_CELLS:-250000}
+      MAX_SHEETS: ${MAX_SHEETS:-20}
+      MAX_DATASETS: ${MAX_DATASETS:-100}
+      MAX_STORAGE_BYTES: ${MAX_STORAGE_BYTES:-1073741824}
+      MAX_RESULT_ROWS: ${MAX_RESULT_ROWS:-500}
+      MAX_RESULT_BYTES: ${MAX_RESULT_BYTES:-2097152}
+      QUERY_TIMEOUT_MS: ${QUERY_TIMEOUT_MS:-5000}
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - agent-data:/data
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+volumes:
+  agent-data:

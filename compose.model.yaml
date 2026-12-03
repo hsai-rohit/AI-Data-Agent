@@ -1,0 +1,11 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: local-model
+    environment:
+      AI_MODE: local
+      MODEL_PATH: /models/model.gguf
+    volumes:
+      - ${MODEL_HOST_PATH:?Set MODEL_HOST_PATH to a local GGUF file}:/models/model.gguf:ro
