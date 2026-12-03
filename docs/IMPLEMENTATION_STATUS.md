@@ -5,9 +5,19 @@
 
 ## Latest verification (2026-12-04)
 
-The user reports that the upgraded requirements passed `pip check` and both Python requirements audits. On Windows, pytest passed all 31 backend tests with 77% coverage and one Starlette TestClient deprecation warning. Ruff, all six frontend tests, frontend lint, and the production build passed. The current checkout confirms the new FastAPI, python-multipart, python-dotenv, and pytest pins. Earlier dependency and test blockers below are historical.
+### Portfolio verification checkpoint
 
-The next release check is Docker Compose. Docker is still unavailable on PATH in this workspace. On a machine with Docker, run `docker compose up --build --wait`, then use the UI on `http://127.0.0.1:8080` to upload `examples/synthetic_sales.csv`, ask “Show sample rows” in mock mode, and delete the dataset. Record the outcome before marking deployment verified. The Starlette warning and real-model evaluation remain open.
+- Backend: `.venv/Scripts/python -m pip check` passed. pytest passed 31 tests with 76.84% coverage and one Starlette TestClient deprecation warning. Ruff passed for backend and evaluation.
+- Frontend: compatible updates in `frontend/package-lock.json` cleared the npm audit. A fresh `npm ci` reported zero vulnerabilities. Six tests, ESLint, and the Vite production build passed.
+- Docker: `docker compose -p ai-data-agent-final up -d --build --wait` exited successfully with both services healthy. Internal OpenAPI routes were verified. Through the published web port, CSV and two-sheet XLSX uploads, schema reads, and mock queries returned the expected sheet counts and five/one rows. Both datasets persisted across an API restart, then returned 404 after deletion. The isolated stack was stopped. Browser rendering was outside this HTTP check.
+- Evaluation: the runner now exercises a successful mock preview and expected mock refusals. Real model execution accuracy is unset in mock mode. See BENCHMARK_RESULTS.md for measured results.
+- Docker browser smoke test (user verified on Windows): uploaded `examples/synthetic_sales.csv`, inspected the six-row schema, and ran `Show sample rows` in mock mode. The UI displayed the executed SQL and five rows, including postal codes with leading zeros. The dataset stayed gone after deletion and refresh. `docker compose down` removed both containers and the project network. Narrow viewport behavior remains unconfirmed.
+- Next: verify the narrow viewport layout, expand the analytical evaluation corpus, run licensed GGUF inference when a model is available, and check the first remote Actions run after authorized publication. Historical entries below describe earlier snapshots.
+
+### Historical verification notes
+
+Both Python requirements audits passed after updating FastAPI, python-multipart, python-dotenv, and pytest. The audits were run before this portfolio checkpoint.
+
 
 ## Phase status
 
@@ -65,12 +75,16 @@ The available Python 3.12 virtual environment includes FastAPI, Uvicorn, NumPy, 
 
 ## Known remaining work
 
-- Install backend requirements from a network-enabled environment and run pytest, Ruff, pip-audit, and API smoke tests. Resolve failures before release.
+Clean checkout Docker smoke test passed for `788b5dc` in mock mode.
+Both images built from a detached worktree. Through the published web port, the home page and API readiness responded, `examples/synthetic_sales.csv` uploaded, and “Show sample rows” returned five rows. Deletion returned HTTP 204, a fresh dataset list excluded the deleted dataset, and its detail endpoint returned HTTP 404. The workflow was exercised over HTTP. The web container still showed `health: starting` at teardown, so Compose wait completion was not verified.
+
+The original frontend image build reported 19 npm audit findings. After the lockfile update, a fresh `npm ci` reported zero vulnerabilities. Real GGUF inference remains unverified.
+
+- Backend dependencies are installed in the project `.venv`. From the repository root, use `python -m pip install -r backend/requirements-dev.txt` to reproduce the setup. The relocated manifest passed a pip dry run. See the latest verification above for the test and audit results.
 - Confirm the uploaded archive matches this checkout; the available source directory was used as implementation baseline.
-- Once network access is available, install `requirements-dev.txt` in `.venv` and execute the backend test/lint/audit commands below. The package cache currently has no wheels.
-- Parse the Compose and GitHub Actions YAML, then build and run the Docker stack when a Docker CLI/daemon is available.
+- Verify the first remote GitHub Actions run after publication.
 - Validate SQLGlot parser/authorizer behavior against the declared dependency versions, including CTEs/functions/timeouts.
-- Build and run Docker Compose; validate non-root named-volume permissions and optional llama.cpp image build.
+- Build and verify the optional llama.cpp image when a compatible model is available. The mock stack passed the named-volume persistence check.
 - Exercise the local model adapter with a licensed GGUF model and record actual model/hash/hardware benchmark results.
 - Add a full browser-level E2E test if the portfolio release needs UI flow automation beyond helper tests/build.
 - Decide and add a license before public GitHub release.
@@ -82,7 +96,7 @@ No credentials, model weights, or user/company datasets were intentionally added
 ## Resume instructions
 
 1. Read this file and `AGENTS.md`.
-2. Activate the project `.venv` and install `requirements-dev.txt` when package access works.
+2. Activate the project `.venv` and run `python -m pip install -r backend/requirements-dev.txt` from the repository root.
 3. Run `python -m ruff check backend` and `python -m pytest --cov=backend.app --cov-report=term-missing --cov-report=json:coverage.json`; fix any failures before updating the status to verified.
 4. Run the frontend commands in `frontend/`: `npm test`, `npm run lint`, `npm run build`.
 5. If Docker is installed, run `docker compose build` and `docker compose up --wait`, then smoke-test upload, preview query and delete.

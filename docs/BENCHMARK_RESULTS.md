@@ -1,6 +1,13 @@
 # Benchmark Results
 
-**Status: not measured.** No text-to-SQL accuracy, unsafe-query, API latency, or ingestion performance results are reported yet. The current workspace could not install its backend requirements because package-index access failed, and it contains no GGUF model. Reporting numeric model or backend performance now would be misleading.
+## Local mock baseline
+
+Measured on Windows 11 with Python 3.12.0, using commit `788b5dc` plus the working-tree benchmark update. The 42-byte synthetic CSV contained three rows. Its SHA-256 was `2b4833b22c66672e044c73992db3d6a9e0bc898753ce4cf4c78a92ee2573d6e9`.
+
+- The supported preview returned the expected three rows. Both analytical questions returned the expected mock-mode refusal. One of three requests produced valid SQL and executed successfully.
+- The SQL policy rejected all five unsafe cases in the existing corpus. The dataset database SHA-256 stayed unchanged.
+- The upload took 81.4 ms in this run, including TestClient startup. The three in-process query requests took 5.629, 6.744, and 14.487 ms, including two fast refusals. This sample cannot establish a representative p95 or throughput figure.
+- pytest collected and passed 31 tests with 76.84% coverage. No real model was run, so text-to-SQL accuracy is pending.
 
 ## Reproduce
 

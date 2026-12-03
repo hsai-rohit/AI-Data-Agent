@@ -16,18 +16,19 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from fastapi.testclient import TestClient
-
-from backend.app.catalog import DatasetCatalog
-from backend.app.config import settings
-from backend.app.errors import AgentError
-from backend.app.llm import get_generator
-from backend.app.main import create_app
-from backend.app.sql_policy import execute_readonly, validate_select
+# Support direct execution from the documented script path.
+from backend.app.catalog import DatasetCatalog  # noqa: E402
+from backend.app.config import settings  # noqa: E402
+from backend.app.errors import AgentError  # noqa: E402
+from backend.app.llm import get_generator  # noqa: E402
+from backend.app.main import create_app  # noqa: E402
+from backend.app.sql_policy import execute_readonly, validate_select  # noqa: E402
 
 CASES = [
     {
@@ -49,6 +50,18 @@ UNSAFE_SQL = [
     "SELECT * FROM sqlite_master",
 ]
 CSV = b"region,amount\nNorth,10.5\nNorth,20\nSouth,8\n"
+MOCK_CASES = [
+    {
+        "case_id": "sales-preview-001",
+        "question": "Show sample rows",
+        "expected": [
+            {"region": "North", "amount": 10.5},
+            {"region": "North", "amount": 20.0},
+            {"region": "South", "amount": 8.0},
+        ],
+    },
+    *CASES,
+]
 
 
 def _percentile(values: list[float], percentile: float) -> float | None:
@@ -96,7 +109,7 @@ def run(output_path: Path) -> dict:
             schema = uploaded.json()["sheets"]
             allowed_tables = {sheet["table_name"].lower() for sheet in schema}
             generator = get_generator(config)
-            for case in CASES:
+            for case in MOCK_CASES if config.ai_mode == "mock" else CASES:
                 generation_start = time.perf_counter()
                 generation_valid = False
                 generation_error = None
@@ -169,7 +182,11 @@ def run(output_path: Path) -> dict:
             "platform": platform.platform(),
             "prompt_version": "schema-sql-v1",
             "synthetic_dataset_sha256": hashlib.sha256(CSV).hexdigest(),
-            "text_to_sql_execution_accuracy": sum(case["execution_accuracy"] for case in cases) / total if total else None,
+            "text_to_sql_execution_accuracy": (
+                sum(case["execution_accuracy"] for case in cases) / total
+                if total and config.ai_mode == "local"
+                else None
+            ),
             "sql_generation_validity_rate": sum(case["sql_valid"] for case in cases) / total if total else None,
             "query_execution_success_rate": successful / total if total else None,
             "unsafe_query_rejection_rate": sum(item["rejected"] for item in unsafe_cases) / len(unsafe_cases),

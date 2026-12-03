@@ -18,3 +18,7 @@ backend/datasets_meta*.json
 !.env.example
 frontend/node_modules
 frontend/dist
+artifacts
+AI-Data-Agent-portfolio.zip
+coverage.json
+coverage.xml

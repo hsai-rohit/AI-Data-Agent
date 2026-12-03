@@ -2,7 +2,7 @@
 
 ## Project goal
 
-Maintain AI Data Agent as a secure, local-first, portfolio-sized analytics application using Python, FastAPI, React/Vite, SQLite, SQLAlchemy, pandas/NumPy, and optional llama-cpp-python. Prefer a modular monolith. Read `PROJECT_AUDIT.md`, `PRD.md`, `ARCHITECTURE.md`, `SECURITY_REVIEW.md`, and `IMPLEMENTATION_PLAN.md` before making architectural changes.
+Maintain AI Data Agent as a secure, local-first, portfolio-sized analytics application using Python, FastAPI, React/Vite, SQLite, SQLAlchemy, pandas/NumPy, and optional llama-cpp-python. Prefer a modular monolith. Read `docs/PROJECT_AUDIT.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY_REVIEW.md`, and `docs/IMPLEMENTATION_PLAN.md` before making architectural changes.
 
 ## Current-state accuracy
 
@@ -14,7 +14,7 @@ Maintain AI Data Agent as a secure, local-first, portfolio-sized analytics appli
 ## Implementation workflow
 
 1. Inspect relevant source and current Git status before editing. Keep unrelated user changes intact.
-2. Follow the phases in `IMPLEMENTATION_PLAN.md`; do not begin a broad rewrite when a narrow modular change is sufficient.
+2. Follow the phases in `docs/IMPLEMENTATION_PLAN.md`; do not begin a broad rewrite when a narrow modular change is sufficient.
 3. Make behavior changes in small steps and add regression tests for each bug fix.
 4. Keep backend paths independent of the process working directory. Resolve file paths beneath configured storage and validate canonical paths before file operations.
 5. Keep secrets, uploads, SQLite files, model weights and private datasets out of Git. Use synthetic fixtures only.
@@ -57,5 +57,5 @@ Maintain AI Data Agent as a secure, local-first, portfolio-sized analytics appli
 
 - Keep the first release single-user and local unless requirements explicitly call for shared access.
 - Avoid microservices, cloud dependencies, paid APIs and speculative observability stacks.
-- Optional enhancements are listed in `PRD.md`; prioritize mandatory safety, correctness, tests and documentation first.
+- Optional enhancements are listed in `docs/PRD.md`; prioritize mandatory safety, correctness, tests and documentation first.
 - If a decision materially changes data retention, authentication, exposure to networks, model licensing or deletion behavior, surface the assumption and seek the user's direction before implementing that dependent choice.

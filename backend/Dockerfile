@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     AI_MODE=mock
 
 WORKDIR /app
-COPY requirements.txt ./requirements.txt
+COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir --no-compile -r requirements.txt \
     && useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser \
     && mkdir -p /data \
@@ -21,7 +21,7 @@ CMD ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--
 
 FROM runtime AS local-model
 USER root
-COPY requirements-llm.txt ./requirements-llm.txt
+COPY backend/requirements-llm.txt ./requirements-llm.txt
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential cmake ninja-build \
     && rm -rf /var/lib/apt/lists/* \

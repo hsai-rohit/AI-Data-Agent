@@ -45,6 +45,7 @@ backend/datasets_db/
 backend/uploads/
 evaluation/results/
 AI-Data-Agent-portfolio.zip
+/artifacts/
 
 # Python packaging and test output
 .pytest_cache/

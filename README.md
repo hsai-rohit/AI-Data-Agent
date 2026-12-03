@@ -2,7 +2,7 @@
 
 A local-first assistant for exploring CSV files and multi-sheet Excel workbooks with SQL. The backend creates one SQLite database per dataset, exposes schema metadata through FastAPI, and can use an optional llama.cpp GGUF model to generate read-only SQL. The React/Vite UI displays the schema, executed SQL, bounded results, and a basic chart when the result is suitable.
 
-> **Current status:** implementation is in progress. The frontend build, lint, and six frontend unit tests passed in the current workspace. Backend tests and container builds could not be run because required Python packages were absent and outbound package-index access was unavailable. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for verified results and blockers. No text-to-SQL accuracy or performance results are claimed.
+> **Current status:** Local mock mode passed the Docker browser smoke test. See [implementation status](docs/IMPLEMENTATION_STATUS.md) for test results and remaining checks. Real GGUF accuracy has not been measured.
 
 ## Features
 
@@ -52,7 +52,7 @@ Requirements: Python 3.12, Node.js 22, and npm. The backend dependencies install
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
+python -m pip install -r backend/requirements-dev.txt
 Copy-Item .env.example .env
 python -m uvicorn backend.app.main:app --reload
 ```
@@ -72,7 +72,7 @@ Open `http://127.0.0.1:5173`. Vite proxies `/api` and `/health` to the local bac
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-dev.txt
+python -m pip install -r backend/requirements-dev.txt
 cp .env.example .env
 python -m uvicorn backend.app.main:app --reload
 ```
@@ -82,7 +82,7 @@ Then, in another terminal, run `cd frontend && npm ci && npm run dev`.
 ## Local model mode
 
 1. Choose a GGUF model whose license permits your use and whose size/context fit your machine. Model weights are not included in this repository.
-2. Install the optional native dependency: `python -m pip install -r requirements-llm.txt`. llama.cpp may require a compiler/toolchain if no compatible wheel is available.
+2. Install the optional native dependency: `python -m pip install -r backend/requirements-llm.txt`. llama.cpp may require a compiler/toolchain if no compatible wheel is available.
 3. Set `AI_MODE=local` and `MODEL_PATH` in `.env`. Relative model paths resolve from the project root.
 4. Restart the backend. A missing/invalid model returns a clear error; the application never silently switches to mock mode.
 
@@ -151,6 +151,8 @@ Copy `.env.example` to `.env`. Important settings:
 | `QUERY_TIMEOUT_MS` | 5,000 | SQLite virtual-machine deadline |
 | `MAX_QUESTION_CHARS` | 2,000 | Maximum question length |
 
+Docker uploads also pass through Nginx, which caps the entire request body at 26 MiB. See [Docker upload limits](docs/DEPLOYMENT.md#docker-upload-limits) before raising `MAX_UPLOAD_BYTES`.
+
 ## Checks
 
 ```powershell
@@ -160,7 +162,7 @@ cd frontend; npm test; npm run lint; npm run build
 docker compose build
 ```
 
-The backend commands require installing `requirements-dev.txt`. Current recorded results and blockers are in `IMPLEMENTATION_STATUS.md`. CI runs backend tests/lint/audit, frontend tests/lint/build, and a Docker build.
+The backend commands require installing `backend/requirements-dev.txt`. Current recorded results and blockers are in `docs/IMPLEMENTATION_STATUS.md`. CI runs backend tests/lint/audit, frontend tests/lint/build, and a Docker build.
 
 ## Security and limitations
 
@@ -169,16 +171,17 @@ The backend commands require installing `requirements-dev.txt`. Current recorded
 - Upload parsing is bounded by file, sheet, row and column limits, but Excel parsing still runs in-process; this is not a hardened hostile-file sandbox.
 - SQL is parsed and then executed through a read-only SQLite connection with authorization and time/result bounds. This is defense in depth, not a formal security certification.
 - Mock mode is not natural-language understanding. It only supports a preview query and identifies itself in the response.
-- Text-to-SQL accuracy, latency and ingestion benchmarks are pending. Do not use confidential company or personal datasets in portfolio demos.
+- A small synthetic mock benchmark is recorded in [BENCHMARK_RESULTS.md](docs/BENCHMARK_RESULTS.md). Real model accuracy and representative performance measurements are pending. Use synthetic data in portfolio demos.
 
 ## Project documents
 
-- [Implementation status](IMPLEMENTATION_STATUS.md)
-- [Audit](PROJECT_AUDIT.md)
-- [Architecture](ARCHITECTURE.md)
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Audit](docs/PROJECT_AUDIT.md)
+- [Architecture](docs/ARCHITECTURE.md)
 - [Security](SECURITY.md)
-- [Testing](TEST_PLAN.md)
-- [Deployment](DEPLOYMENT.md)
-- [Benchmark results](BENCHMARK_RESULTS.md)
+- [Testing](docs/TEST_PLAN.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Benchmark results](docs/BENCHMARK_RESULTS.md)
 - [Change history](CHANGELOG.md)
 - [Agent guidance](AGENTS.md)
+- [Resume and interview guide](docs/RESUME_AND_INTERVIEW_GUIDE.md)

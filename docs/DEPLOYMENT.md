@@ -14,6 +14,15 @@ Visit `http://127.0.0.1:8080`. The UI is published on loopback; the API is inter
 
 Compose health checks wait for API readiness before starting the UI. Backend and web containers use non-root users. The default backend image has no llama.cpp dependency or model weights.
 
+### Docker upload limits
+
+- **FastAPI:** `MAX_UPLOAD_BYTES` defaults to 25 MiB (26,214,400 bytes) per file. Upload middleware caps the full multipart request body at that limit plus 64 KiB for multipart framing.
+- **Nginx:** `client_max_body_size 26m` in `frontend/nginx.conf` caps the entire HTTP request body at 26 MiB. The defaults fit together.
+
+When raising `MAX_UPLOAD_BYTES`, set the Nginx cap to at least the new file limit plus 64 KiB, rounding up if using MiB. Rebuild the web image and recreate the affected containers with `docker compose up --build --wait`, then check an upload near the new limit. Otherwise, Nginx may return HTTP 413 before FastAPI receives the request. The Nginx `proxy_read_timeout 120s` applies between reads from FastAPI.
+
+Changing the published UI port alone needs no CORS change. The Docker UI sends relative `/api` requests through Nginx on the same origin. Update the CORS allowlist if a frontend on another origin calls the API directly.
+
 ### Optional GGUF model mount
 
 Install the optional Python package/build image and mount a host model read-only using the overlay:
